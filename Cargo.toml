@@ -5,14 +5,15 @@ members = [
     "data_holder", "db",
     "frontend",
     "redis_service",
-    "server"
+    "server",
+    "water_file_saver"
 ]
 
 
 
 [workspace.dependencies]
 tokio = {version = "1.48.0",features = ["full"]}
-water_http = {version = "4.0.7",features = ["use_only_http1",'enable_dynamic_body_cache'],path = "/Users/hassansharara/work/projects/rust/h_crates/water/water_http"}
+water_http = {features = ["use_only_http1",'enable_dynamic_body_cache','apply_serving_request_timeout'],path = "/Users/hassansharara/work/projects/rust/h_crates/water/water_http"}
 yarte = {version = "0.15.7"}
 dotenv = "0.15.0"
 deadpool-redis = {version = "0.23.0"}

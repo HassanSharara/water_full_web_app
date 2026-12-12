@@ -12,8 +12,8 @@ WaterController! {
     functions -> {
         GET_Home => home => home(context)async{
             use crate::models::helper::HtmlRenderer;
-            let user = crate::get_user(context);
-            let html = super::HomePageUi::new().generate_html_string(user);
+            let user = crate::get_session(context);
+            let html = super::HomePageUi::new().generate_html_string(user).await;
              // println!("{:?}",route!("Home"))
             _= context.send_html_text(&html).await;
         }

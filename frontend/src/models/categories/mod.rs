@@ -3,7 +3,7 @@ use yarte::Template;
 use db::models::categories::{CategoryModel, DEFAULT_PAGINATION_LIMIT};
 use crate::models::helper::{AssetsHelper};
 use crate::models::helper::{create_html_model::{InputType, SingleInputModel, SupportCreateHtmlModel},
-                            html_list_model::SupportTableModel
+                            html_list_model::SupportPaginateTableModel
 };
 use crate::models::helper::html_list_model::{Cell, Pagination, Variant};
 use crate::models::sidebar::Page;
@@ -40,7 +40,7 @@ impl <'a> PaginatedCategories<'a> {
     pub fn get_total_records(&self)->u32 {self.total}
 }
 
-impl <'a> SupportTableModel for PaginatedCategories<'a> {
+impl <'a> SupportPaginateTableModel for PaginatedCategories<'a> {
     fn get_page_title(&self) -> &'static str {
         " الاقسام"
     }
@@ -50,27 +50,62 @@ impl <'a> SupportTableModel for PaginatedCategories<'a> {
         [
             Cow::Borrowed("التسلسل"),
             Cow::Borrowed("اسم القسم"),
+            Cow::Borrowed("الصورة"),
             Cow::Borrowed("الوصف"),
             Cow::Borrowed("التفرع"),
+            Cow::Borrowed("تعديل"),
+            Cow::Borrowed("حذف"),
         ].to_vec()
     }
 
     fn get_rows(&self) -> Vec<Vec<Cell<'_>>> {
         self.categories.iter()
             .enumerate()
-            .map(|(i,c)|
+            .map(|(i,c)| {
+
+                let image_filed =
+                if let Some(src) = c.images.first() {
+                    Cell::Image {
+                        src:Some(Cow::Borrowed(src.path.as_str()))
+                    }
+
+                } else {
+                    Cell::Text(Cow::Borrowed("لا توجد"))
+                };
                 vec![
                     Cell::Text(Cow::Owned((i + 1).to_string())),
                     Cell::Text(Cow::Borrowed(&c.name)),
+                    image_filed,
                     Cell::Text(Cow::Borrowed(&(c.description.as_ref().map(|s| s.as_ref()).unwrap_or("")))),
                     Cell::Button {
                         label:Cow::Borrowed("التفرعات"),
                         href:Cow::Owned(
                             format!("{}",Page::Categories.get_route())
                         ),
+                        variant: Variant::Success,
+                    } ,
+                    Cell::Button {
+                        label:Cow::Borrowed("تعديل"),
+                        href:Cow::Owned(
+                            format!("{}/{}",Page::EditCategory.get_route(),
+                                    c.id
+                            )
+                        ),
                         variant: Variant::Primary,
-                    }
+                    },
+                    Cell::Button {
+                        label:Cow::Borrowed("حذف"),
+                        href:Cow::Owned(
+                            format!("{}/{}",Page::DeleteCategory.get_route(),
+                                    c.id
+                            )
+                        ),
+                        variant: Variant::Danger,
+                    },
+
                 ]
+            }
+
             )
             .collect()
     }
@@ -118,18 +153,50 @@ impl SupportCreateHtmlModel for CreateCategoryUi {
             },
             title: Cow::Borrowed("الاسم"),
             name: Cow::Borrowed("name"),
-            required: false,
+            required: true,
             disabled: false,
         },
+
             SingleInputModel {
-                input_type:InputType::Checkbox {
-                    checked: false,
+                input_type: InputType::Text {
+                    value: if let Some(category) = &self.category {
+                        Cow::Borrowed(category.description.as_ref().map(|s|s.as_str()).unwrap_or(""))
+                    } else {
+                        Cow::Borrowed("")
+                    },
+                    placeholder: Some(Cow::Borrowed("")),
                 },
-                title: Cow::Borrowed("هل انت المطور ؟"),
-                name: Cow::Borrowed("is_developer"),
-                required: true,
+                title: Cow::Borrowed("الوصف"),
+                name: Cow::Borrowed("description"),
+                required: false,
                 disabled: false,
             },
+            SingleInputModel {
+                input_type: InputType::Text {
+                    value: if let Some(category) = &self.category {
+                        Cow::Owned(category.t.to_string())
+                    } else {
+                        Cow::Borrowed("1")
+                    },
+                    placeholder: Some(Cow::Borrowed("")),
+                },
+                title: Cow::Borrowed("التسلسل"),
+                name: Cow::Borrowed("t"),
+                required: false,
+                disabled: false,
+            },
+            
+            
+            SingleInputModel {
+                input_type:InputType::File {
+                    accept: None,
+                    multiple: false,
+                },
+                title: Cow::Borrowed("صورة القسم"),
+                name: Cow::Borrowed("image"),
+                required: self.category.is_none() || self.category.as_ref().unwrap().images.is_empty(),
+                disabled: false,
+            } 
         ]
     }
 

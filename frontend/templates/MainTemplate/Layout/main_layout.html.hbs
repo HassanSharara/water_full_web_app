@@ -36,6 +36,20 @@
             </nav>
             {{> sidebar.hbs }}
             <div class="main-content">
+                {{# if let MainLayoutToast::Success(message)  = &self.toast}}
+                    <div class="nav">
+                      <span class="alert alert-success">
+                          {{message}}
+                      </span>
+                    </div>
+                {{/if}}
+                {{# if let MainLayoutToast::Error(message)  = &self.toast}}
+                    <div class="nav">
+                      <span class="alert alert-danger">
+                          {{message}}
+                      </span>
+                    </div>
+                {{/if}}
 
                 {{{ body_content }}}
 

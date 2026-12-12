@@ -68,6 +68,8 @@
      Categories,
      CreateCategory,
      CreateCategoryPost,
+     EditCategory,
+     DeleteCategory,
  }
  
  impl Page {
@@ -77,7 +79,9 @@
              Page::Home => {"/frontend/home"},
              Page::Categories => {"/frontend/categories"},
              Page::CreateCategory => {"/frontend/categories/create"},
-             Page::CreateCategoryPost => "/frontend/categories/createCatPost"
+             Page::CreateCategoryPost => "/frontend/categories/createCatPost",
+             Page::EditCategory => {"/frontend/categories/edit"},
+             Page::DeleteCategory => {"/frontend/categories/delete"},
          }
      }
  }

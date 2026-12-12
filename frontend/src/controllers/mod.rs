@@ -22,6 +22,13 @@ WaterController! {
     name -> FrontendController,
     functions -> {
 
+       get -> storage/{path}/>> -> storage(context) async {
+            let path = format!("storage/{}",path);
+            if path.contains("../") || path.contains("./") || !path.contains(".") {
+                _= context.send_status_code_as_final_response(http::status_code::HttpStatusCode::BAD_REQUEST).await;
+            }
+            response!(context file -> &path);
+        }
         POST_logout -> logout -> logout(context) async {
             let holder: &mut super::FrontendHolder = context.holder.as_mut().unwrap().frontend.as_mut().unwrap();
             let session = &mut holder.session;

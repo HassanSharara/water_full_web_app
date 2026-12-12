@@ -1,5 +1,5 @@
 
-pub use redis_service::models::{Session,UserDbModel};
+pub use redis_service::models::{Session,UserDbModel,MainLayoutToast};
 pub type MainDataHolder = _DataHolder;
 
 pub struct _DataHolder {

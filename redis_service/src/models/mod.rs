@@ -1,5 +1,6 @@
 use std::borrow::Cow;
 use std::net::IpAddr;
+use std::sync::RwLock;
 use redis::AsyncCommands;
 use redis_macros::{FromRedisValue, ToRedisArgs};
 use serde::{Deserialize, Serialize};
@@ -32,8 +33,29 @@ pub struct Session {
     pub remember_token: Option<String>,
     pub user_model: Option<UserDbModel>,
     pub cached: bool,
+    pub toast:RwLock<MainLayoutToast>,
     #[serde(default)]
     pub is_dying: bool,
+}
+
+#[derive(FromRedisValue, ToRedisArgs, Debug, Serialize, Deserialize,Clone)]
+pub enum MainLayoutToast {
+    Success(String),
+    Error(String),
+    None
+}
+
+
+impl MainLayoutToast {
+    pub fn default_success()->Self {
+        MainLayoutToast::Success("تمت العملية بنجاح".to_string())
+    }
+    pub fn default_error() -> Self {
+        MainLayoutToast::Error("يرجى المحاولة لاحقاًً".to_string())
+    }
+    pub fn default_sql_error() -> Self {
+        Self::default_error()
+    }
 }
 
 impl Session {
@@ -68,6 +90,7 @@ impl Session {
             user_model: None,
             cached: false,
             is_dying: false,
+            toast:RwLock::new(MainLayoutToast::None)
         }
     }
     #[inline(always)]

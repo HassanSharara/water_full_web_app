@@ -40,6 +40,7 @@ WaterController! {
             response!(context file -> &path);
         }
 
+
         GET => "favicon.ico" => favicon(context) async {
             let path = "frontend/public/MainTemplate/favicon.png";
             response!(context file -> &path);

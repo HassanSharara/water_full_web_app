@@ -160,7 +160,7 @@ impl<'a> Pagination<'a> {
 
 // ───────────────────────── The trait (used by the template) ─────────────────────────
 
-pub trait SupportTableModel {
+pub trait SupportPaginateTableModel {
     fn get_page_title(&self) -> &'static str;
     fn get_columns(&self) -> Vec<Cow<'_, str>>;
     fn get_rows(&self) -> Vec<Vec<Cell<'_>>>;
@@ -239,7 +239,7 @@ pub struct CategoryListPage {
     pub upload_path: String,
 }
 
-impl SupportTableModel for CategoryListPage {
+impl SupportPaginateTableModel for CategoryListPage {
     fn get_page_title(&self) -> &'static str {
         "جميع التخصصات"
     }
@@ -543,7 +543,7 @@ impl SupportTableModel for CategoryListPage {
 //     }
 // }
 //
-// pub trait SupportTableModel {
+// pub trait SupportPaginateTableModel {
 //     fn get_page_title(&self) -> &'static str;
 //     fn get_table(&self) -> TableModel<'_>;
 //
@@ -563,7 +563,7 @@ impl SupportTableModel for CategoryListPage {
 // //     pub upload_path: String,
 // // }
 // //
-// // impl SupportTableModel for CategoryListPage {
+// // impl SupportPaginateTableModel for CategoryListPage {
 // //     fn get_page_title(&self) -> &'static str {
 // //         "جميع التخصصات"
 // //     }
